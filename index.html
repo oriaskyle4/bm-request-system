@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>B&M Upload/Takedown Request System</title>
+  <style>
+    body { font-family: Arial; margin: 20px; background:#f5f5f5; }
+    h1 { text-align:center; }
+    .container { max-width: 1000px; margin:auto; background:white; padding:20px; border-radius:10px; }
+    input, select, textarea, button {
+      width:100%; margin:5px 0 15px; padding:10px; border-radius:5px; border:1px solid #ccc;
+    }
+    button { background:#0078D4; color:white; border:none; cursor:pointer; }
+    button:hover { background:#005fa3; }
+    table { width:100%; border-collapse: collapse; margin-top:20px; }
+    th, td { border:1px solid #ddd; padding:8px; text-align:left; }
+    th { background:#0078D4; color:white; }
+    .pending { color:orange; font-weight:bold; }
+    .completed { color:green; font-weight:bold; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>B&M Request Form</h1>
+
+  <form id="requestForm">
+    <input type="text" id="name" placeholder="Promo/Content Name" required>
+    <input type="datetime-local" id="uploadDate" required>
+    <input type="datetime-local" id="takedownDate" required>
+
+    <select id="screen">
+      <option>IPTV</option>
+      <option>OLED</option>
+      <option>Wallscreens</option>
+      <option>Elevators</option>
+    </select>
+
+    <input type="text" id="link" placeholder="SharePoint Link" required>
+    <textarea id="notes" placeholder="Notes"></textarea>
+
+    <button type="submit">Submit Request</button>
+  </form>
+
+  <h2>Admin Dashboard</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Upload</th>
+        <th>Takedown</th>
+        <th>Screen</th>
+        <th>Link</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+</div>
+
+<script>
+let requests = JSON.parse(localStorage.getItem("requests")) || [];
+
+const form = document.getElementById("requestForm");
+const tableBody = document.getElementById("tableBody");
+
+function renderTable() {
+  tableBody.innerHTML = "";
+  requests.forEach((req, index) => {
+    let row = `<tr>
+      <td>${req.name}</td>
+      <td>${req.upload}</td>
+      <td>${req.takedown}</td>
+      <td>${req.screen}</td>
+      <td><a href="${req.link}" target="_blank">Open</a></td>
+      <td>
+        <select onchange="updateStatus(${index}, this.value)">
+          <option ${req.status==='Pending'?'selected':''}>Pending</option>
+          <option ${req.status==='Completed'?'selected':''}>Completed</option>
+        </select>
+      </td>
+    </tr>`;
+    tableBody.innerHTML += row;
+  });
+}
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const newRequest = {
+    name: document.getElementById("name").value,
+    upload: document.getElementById("uploadDate").value,
+    takedown: document.getElementById("takedownDate").value,
+    screen: document.getElementById("screen").value,
+    link: document.getElementById("link").value,
+    notes: document.getElementById("notes").value,
+    status: "Pending"
+  };
+
+  requests.push(newRequest);
+  localStorage.setItem("requests", JSON.stringify(requests));
+
+  form.reset();
+  renderTable();
+});
+
+function updateStatus(index, status) {
+  requests[index].status = status;
+  localStorage.setItem("requests", JSON.stringify(requests));
+  renderTable();
+}
+
+renderTable();
+</script>
+
+</body>
+</html>
